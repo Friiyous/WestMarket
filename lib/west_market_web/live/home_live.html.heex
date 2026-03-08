@@ -21,7 +21,8 @@
         </div>
 
         <nav class="flex items-center gap-4">
-          <a href="#" class="text-gray-600 hover:text-green-600">Panier</a>
+          <a href="/cart" class="text-gray-600 hover:text-green-600">Panier</a>
+          <a href="/dashboard" class="text-gray-600 hover:text-green-600">Mon Compte</a>
           <a href="/login" class="px-4 py-2 text-green-600 border border-green-600 rounded-lg hover:bg-green-50">
             Connexion
           </a>
@@ -65,9 +66,13 @@
     
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <%= for product <- @featured_products do %>
-        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
-          <div class="h-48 bg-gray-200 flex items-center justify-center">
-            <span class="text-gray-400">Image</span>
+        <a href={"/product/#{product.id}"} class="block bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+          <div class="h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
+            <%= if product.images && length(product.images) > 0 do %>
+              <img src={List.first(product.images)} alt={product.name} class="w-full h-full object-cover" />
+            <% else %>
+              <span class="text-gray-400">🖼️</span>
+            <% end %>
           </div>
           <div class="p-4">
             <p class="text-sm text-gray-500"><%= product.shop.name %></p>
@@ -77,11 +82,11 @@
                 <%= product.price %> <%= product.currency %>
               </span>
               <button class="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700">
-                Ajouter
+                Voir
               </button>
             </div>
           </div>
-        </div>
+        </a>
       <% end %>
     </div>
 

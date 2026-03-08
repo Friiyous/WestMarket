@@ -1,0 +1,66 @@
+<%= if @product do %>
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-6xl mx-auto px-4">
+    <a href="/" class="text-green-600 hover:underline mb-4 inline-block">← Retour</a>
+    
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+      <div class="md:flex">
+        <!-- Image -->
+        <div class="md:w-1/2 bg-gray-200 min-h-96 flex items-center justify-center overflow-hidden">
+          <%= if @product.images && length(@product.images) > 0 do %>
+            <img src={List.first(@product.images)} alt={@product.name} class="w-full h-full object-cover" />
+          <% else %>
+            <span class="text-6xl">🛍️</span>
+          <% end %>
+        </div>
+        
+        <!-- Details -->
+        <div class="md:w-1/2 p-8">
+          <p class="text-sm text-gray-500"><%= @product.shop.name %></p>
+          <h1 class="text-2xl font-bold mb-4"><%= @product.name %></h1>
+          
+          <div class="flex items-center gap-4 mb-6">
+            <span class="text-3xl font-bold text-green-600">
+              <%= @product.price %> <%= @product.currency %>
+            </span>
+            <%= if @product.original_price do %>
+              <span class="text-lg text-gray-400 line-through">
+                <%= @product.original_price %> <%= @product.currency %>
+              </span>
+            <% end %>
+          </div>
+          
+          <p class="text-gray-600 mb-6"><%= @product.description %></p>
+          
+          <div class="flex items-center gap-4 mb-6">
+            <div class="flex items-center border rounded">
+              <button class="px-4 py-2 hover:bg-gray-100">-</button>
+              <span class="px-4 py-2"><%= @quantity %></span>
+              <button class="px-4 py-2 hover:bg-gray-100">+</button>
+            </div>
+            <span class="text-gray-500">Stock: <%= @product.stock %></span>
+          </div>
+          
+          <button class="w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+            Ajouter au panier
+          </button>
+          
+          <!-- Shop info -->
+          <div class="mt-8 p-4 bg-gray-50 rounded">
+            <p class="font-medium">Vendu par <%= @product.shop.name %></p>
+            <p class="text-sm text-gray-500"><%= @product.shop.city %>, <%= @product.shop.country %></p>
+            <p class="text-sm text-gray-500 mt-2">📞 <%= @product.shop.phone %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% else %>
+<div class="min-h-screen bg-gray-50 flex items-center justify-center">
+  <div class="text-center">
+    <p class="text-xl text-gray-600">Produit non trouvé</p>
+    <a href="/" class="text-green-600 hover:underline mt-4 inline-block">Retour à l'accueil</a>
+  </div>
+</div>
+<% end %>

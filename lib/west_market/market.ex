@@ -62,6 +62,12 @@ defmodule WestMarket.Market do
     |> Repo.insert()
   end
 
+  def update_product(%Product{} = product, attrs) do
+    product
+    |> Product.changeset(attrs)
+    |> Repo.update()
+  end
+
   # Orders
   def list_orders do
     Repo.all(Order) |> Repo.preload([:order_items, :shop])
@@ -111,6 +117,70 @@ defmodule WestMarket.Market do
       end)
       
       %{order | order_items: items}
+    end)
+  end
+
+  # Analytics - Orders by status
+  def get_orders_stats_by_shop(shop_id) do
+    orders = list_orders_by_shop(shop_id)
+    
+    total = length(orders)
+    pending = Enum.count(orders, fn o -> o.status == "pending" end)
+    processing = Enum.count(orders, fn o -> o.status == "processing" end)
+    shipped = Enum.count(orders, fn o -> o.status == "shipped" end)
+    delivered = Enum.count(orders, fn o -> o.status == "delivered" end)
+    cancelled = Enum.count(orders, fn o -> o.status == "cancelled" end)
+    
+    total_revenue = orders 
+      |> Enum.filter(fn o -> o.status != "cancelled" end)
+      |> Enum.reduce(Decimal.new(0), fn o, acc -> Decimal.add(acc, o.total_amount) end)
+      |> Decimal.to_float()
+    
+    %{
+      total: total,
+      pending: pending,
+      processing: processing,
+      shipped: shipped,
+      delivered: delivered,
+      cancelled: cancelled,
+      total_revenue: total_revenue
+    }
+  end
+
+  # Analytics - Orders last 7 days
+  def get_orders_last_7_days(shop_id) do
+    seven_days_ago = DateTime.utc_now() |> DateTime.add(-7 * 24 * 3600, :second)
+    
+    Repo.all(from o in Order, 
+      where: o.shop_id == ^shop_id and o.inserted_at >= ^seven_days_ago,
+      order_by: [asc: o.inserted_at]
+    )
+    |> Enum.group_by(fn o -> DateTime.to_date(o.inserted_at) end)
+    |> Enum.map(fn {date, orders} -> 
+      {date, length(orders), orders |> Enum.reduce(Decimal.new(0), fn o, acc -> Decimal.add(acc, o.total_amount) end) |> Decimal.to_float()}
+    end)
+  end
+
+  # Analytics - Top products
+  def get_top_products(shop_id, limit \\ 5) do
+    orders = list_orders_by_shop(shop_id) 
+      |> Repo.preload(:order_items)
+    
+    product_sales = orders
+      |> Enum.flat_map(fn o -> o.order_items end)
+      |> Enum.group_by(fn i -> i.product_id end)
+      |> Enum.map(fn {product_id, items} ->
+        total_quantity = Enum.reduce(items, 0, fn i, acc -> acc + i.quantity end)
+        total_revenue = items |> Enum.reduce(Decimal.new(0), fn i, acc -> Decimal.add(acc, i.price) end) |> Decimal.to_float()
+        %{product_id: product_id, quantity: total_quantity, revenue: total_revenue}
+      end)
+      |> Enum.sort_by(& &1.quantity, :desc)
+      |> Enum.take(limit)
+    
+    # Fetch product names
+    Enum.map(product_sales, fn ps ->
+      product = Repo.get(Product, ps.product_id)
+      %{product: product, quantity: ps.quantity, revenue: ps.revenue}
     end)
   end
 end

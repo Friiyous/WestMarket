@@ -18,6 +18,12 @@ defmodule WestMarketWeb.Router do
     pipe_through :browser
 
     live "/", HomeLive, :home
+    live "/login", LoginLive, :login
+    live "/register", RegisterLive, :register
+    live "/product/:id", ProductLive, :show
+    live "/dashboard", DashboardLive, :dashboard
+    live "/dashboard/product/new", ProductFormLive, :new
+    live "/cart", CartLive, :cart
   end
 
   # Other scopes may use custom stacks.
